@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero Antiextorsión · Barranquilla Libre de Extorsión · GESEG 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,800;1,400;1,800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#F4F4F4;--surface:#FFF;--card:#FFF;--card2:#F7F8FA;
+  --navy:#002855;--cobalt:#0057A8;--cobalt2:#00468a;
+  --gold:#C8A84B;--gold2:#9C7A2E;--gold-bg:rgba(200,168,75,.13);--gold-brd:rgba(200,168,75,.38);
+  --stl-bg:rgba(0,87,168,.07);--stl-brd:rgba(0,87,168,.22);
+  --teal:#0E9F6E;--teal-bg:rgba(14,159,110,.09);--teal-brd:rgba(14,159,110,.25);
+  --orange:#E07A28;--orange-bg:rgba(224,122,40,.09);--orange-brd:rgba(224,122,40,.30);
+  --accent:#D6534A;--acc2:#C0392B;--acc-bg:rgba(214,83,74,.08);--acc-brd:rgba(214,83,74,.28);
+  --border:rgba(0,40,85,.11);--brd2:rgba(0,40,85,.06);
+  --ink:#1C2B3A;--ink2:#3D5568;--ink3:#5A6878;
+  --r:10px;--r2:16px;--r3:24px;--sh:0 4px 24px rgba(0,40,85,.07);
+  --font-d:'Fraunces',Georgia,serif;--font-b:'Space Grotesk',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65;}
+.stripe{height:3px;background:linear-gradient(90deg,var(--cobalt),var(--gold),var(--teal),var(--accent),var(--cobalt));background-size:400% 100%;animation:sA 6s linear infinite;}
+@keyframes sA{0%{background-position:0%}100%{background-position:400%}}
+.topbar{background:rgba(255,255,255,.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:10px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:3px;z-index:300;}
+.tb-brand{display:flex;align-items:center;gap:12px;}
+.tb-name{font-family:var(--font-d);font-size:.85em;font-weight:600;color:var(--ink);line-height:1.2;}
+.tb-name span{display:block;font-family:var(--font-b);font-weight:400;font-size:.78em;color:var(--ink3);}
+.st-badge{display:flex;align-items:center;gap:6px;padding:4px 13px;border-radius:20px;font-size:.68em;font-weight:700;}
+.st-load{background:var(--gold-bg);border:1px solid var(--gold-brd);color:var(--gold2);}
+.st-ok{background:var(--teal-bg);border:1px solid var(--teal-brd);color:var(--teal);}
+.st-err{background:var(--acc-bg);border:1px solid var(--acc-brd);color:var(--acc2);}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.hero{background:linear-gradient(150deg,#002855 0%,#0057A8 100%);padding:44px 32px 64px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:26px;background:var(--bg);border-radius:26px 26px 0 0;}
+.hg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:52px 52px;}
+.hglow{position:absolute;top:-80px;right:-40px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,75,.22) 0%,transparent 65%);pointer-events:none;}
+.hi{max-width:1400px;margin:0 auto;position:relative;z-index:1;}
+.hbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,168,75,.16);border:1px solid rgba(200,168,75,.4);padding:4px 14px;border-radius:40px;margin-bottom:14px;font-size:.67em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FFE9B0;}
+.hero h1{font-family:var(--font-d);font-size:clamp(1.5em,3vw,2.4em);font-weight:800;color:#fff;line-height:1.15;margin-bottom:8px;font-style:italic;}
+.hero h1 em{font-style:normal;color:#FFE9B0;}
+.hero p{font-size:.88em;color:rgba(255,255,255,.7);max-width:620px;line-height:1.7;}
+.hm{display:flex;flex-wrap:wrap;gap:20px;margin-top:22px;}
+.hmi{display:flex;flex-direction:column;gap:2px;}
+.hmv{font-family:var(--font-d);font-size:1.55rem;font-weight:800;color:#fff;line-height:1;}
+.hml{font-size:.63em;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;}
+.hms{width:1px;background:rgba(255,255,255,.2);align-self:stretch;}
+.lov{display:none;position:fixed;inset:0;background:rgba(0,28,55,.75);backdrop-filter:blur(8px);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.lov.v{display:flex;}
+.sp{width:48px;height:48px;border:3px solid rgba(200,168,75,.2);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ltxt{font-size:.85em;color:rgba(255,255,255,.75);font-family:var(--font-b);}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 32px 80px;}
+@media(max-width:700px){.wrap{padding:14px 14px 60px;}}
+.fbar{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:14px 22px;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;box-shadow:var(--sh);}
+.fg{display:flex;flex-direction:column;gap:4px;min-width:130px;}
+.fl{font-size:.7em;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;}
+select.fs{padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--card2);color:var(--ink);font-family:var(--font-b);font-size:.85em;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(28,43,58,0.4)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;}
+.ba{padding:8px 18px;border-radius:var(--r);font-family:var(--font-b);font-size:.83em;font-weight:700;cursor:pointer;border:none;}
+.ba-p{background:var(--cobalt);color:#fff;}
+.ba-p:hover{background:var(--cobalt2);}
+.ba-s{background:var(--card2);color:var(--ink2);border:1.5px solid var(--border);}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px;}
+@media(max-width:1000px){.kgrid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,1fr);}}
+.kc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:15px 17px;position:relative;overflow:hidden;box-shadow:var(--sh);}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kcol,var(--gold));}
+.kico{position:absolute;right:13px;top:13px;font-size:1.45em;opacity:.18;}
+.klbl{font-size:.64em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px;}
+.knum{font-family:var(--font-d);font-size:2em;font-weight:800;color:var(--kcol,var(--gold));line-height:1;margin-bottom:3px;}
+.ksub{font-size:.69em;color:var(--ink3);}
+.etabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.etab{padding:7px 15px;border-radius:var(--r2);font-size:.77em;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--card2);color:var(--ink2);transition:all .15s;white-space:nowrap;}
+.etab.act{background:var(--cobalt);color:#fff;border-color:var(--cobalt);}
+.mgrid{display:grid;grid-template-columns:1fr 370px;gap:18px;margin-bottom:18px;}
+@media(max-width:1050px){.mgrid{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;box-shadow:var(--sh);}
+.chdr{padding:13px 20px;border-bottom:1px solid var(--brd2);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.cico{width:35px;height:35px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1em;flex-shrink:0;}
+.ci-g{background:var(--gold-bg);border:1px solid var(--gold-brd);}
+.ci-s{background:var(--stl-bg);border:1px solid var(--stl-brd);}
+.ci-t{background:var(--teal-bg);border:1px solid var(--teal-brd);}
+.cey{font-size:.61em;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);}
+.cttl{font-family:var(--font-d);font-size:.88em;font-weight:700;color:var(--ink);}
+.cbody{padding:16px 20px;}
+#map{height:460px;border-radius:0 0 var(--r3) var(--r3);}
+.mdebug{position:absolute;bottom:12px;left:12px;z-index:1000;background:rgba(0,10,30,.88);border:1px solid rgba(200,168,75,.35);border-radius:8px;padding:7px 11px;font-size:.7em;font-family:var(--font-b);color:rgba(255,255,255,.8);backdrop-filter:blur(4px);min-width:155px;line-height:1.8;}
+.mdebug .dr{display:flex;justify-content:space-between;gap:8px;}
+.mdebug .dl{color:rgba(255,255,255,.4);}
+.mdebug .dv{font-weight:700;}
+.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+@media(max-width:1050px){.egrid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:580px){.egrid{grid-template-columns:1fr;}}
+.ecard{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:13px 15px;cursor:pointer;transition:transform .15s;border-left:4px solid var(--ec,var(--cobalt));box-shadow:var(--sh);}
+.ecard:hover{transform:translateY(-2px);}
+.ecard.sel{background:var(--stl-bg);}
+.ehead{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.enum{width:27px;height:27px;border-radius:50%;background:var(--ec,var(--cobalt));color:#fff;font-family:var(--font-d);font-size:.82em;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ename{font-size:.76em;font-weight:700;color:var(--ink);line-height:1.3;}
+.emets{display:flex;gap:10px;margin-top:5px;}
+.emv{font-family:var(--font-d);font-size:1.05em;font-weight:800;color:var(--ink);}
+.eml{font-size:.61em;color:var(--ink3);}
+.eprog{height:4px;background:var(--brd2);border-radius:2px;margin-top:9px;overflow:hidden;}
+.epfill{height:100%;border-radius:2px;background:var(--ec,var(--cobalt));}
+.mdgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+@media(max-width:900px){.mdgrid{grid-template-columns:1fr;}}
+.dtbl{width:100%;border-collapse:collapse;font-size:.77em;}
+.dtbl th{background:rgba(0,87,168,.06);padding:8px 11px;text-align:left;font-weight:600;color:var(--ink3);font-size:.67em;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+.dtbl td{padding:7px 11px;border-top:1px solid var(--brd2);color:var(--ink2);vertical-align:middle;}
+.dtbl tr:hover td{background:rgba(0,87,168,.03);}
+.twrap{max-height:340px;overflow-y:auto;}
+.prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--brd2);}
+.prow:last-child{border:none;}
+.plbl{font-size:.74em;color:var(--ink2);flex:1;}
+.ptr{flex:2;height:7px;background:var(--brd2);border-radius:4px;overflow:hidden;}
+.ptf{height:100%;border-radius:4px;}
+.pval{font-size:.74em;font-weight:700;color:var(--ink);min-width:28px;text-align:right;}
+.es{text-align:center;padding:28px 14px;color:var(--ink3);}
+.ei{font-size:1.8em;margin-bottom:7px;}
+.footer{border-top:1px solid var(--border);padding:12px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.7em;color:var(--ink3);background:var(--surface);}
+.footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+
+<div class="lov" id="lov">
+  <div class="sp"></div>
+  <div class="ltxt" id="ltxt">Cargando datos desde Google Sheets...</div>
+</div>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div style="background:#fff;border-radius:7px;padding:5px 13px;box-shadow:0 1px 6px rgba(0,0,0,.12);">
+      <div style="display:flex;flex-direction:column;align-items:center;line-height:1.2;">
+        <span style="font-weight:800;font-size:1.1em;color:#002855;letter-spacing:.05em;">GESEG</span>
+        <span style="font-size:.5em;font-weight:600;color:#0057A8;">Gestión de la Seguridad S.A.S.</span>
+      </div>
+    </div>
+    <div style="width:1px;height:28px;background:rgba(0,40,85,.14);flex-shrink:0;"></div>
+    <div class="tb-name">OSCC — Barranquilla 2026<span>Tablero Estratégico · Barranquilla Libre de Extorsión · 7 Ejes</span></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span id="lastUp" style="font-size:.68em;color:var(--ink3);"></span>
+    <div class="st-badge st-load" id="stBadge"><span class="dot"></span><span id="stTxt">Conectando...</span></div>
+    <button onclick="cargar()" style="padding:5px 13px;background:rgba(0,87,168,.08);border:1.5px solid var(--stl-brd);border-radius:var(--r);font-family:var(--font-b);font-size:.74em;font-weight:700;color:var(--cobalt);cursor:pointer;">↻ Actualizar</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hg"></div><div class="hglow"></div>
+  <div class="hi">
+    <div class="hbadge">Tablero Estratégico · Analytics 360 · OSCC – VIRTUS GLOBAL 2026</div>
+    <h1>Barranquilla <em>Libre de Extorsión</em></h1>
+    <p>Monitoreo integral de los 7 Ejes Estratégicos. Datos en tiempo real desde la base de datos institucional · Georreferenciación de actividades en el territorio.</p>
+    <div class="hm">
+      <div class="hmi"><div class="hmv" id="hmTotal">—</div><div class="hml">Registros totales</div></div>
+      <div class="hms"></div>
+      <div class="hmi"><div class="hmv">7</div><div class="hml">Ejes estratégicos</div></div>
+      <div class="hms"></div>
+      <div class="hmi"><div class="hmv" id="hmGeo">—</div><div class="hml">Puntos en mapa</div></div>
+      <div class="hms"></div>
+      <div class="hmi"><div class="hmv" id="hmPart">—</div><div class="hml">Participantes</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- FILTERS -->
+  <div class="fbar">
+    <div class="fg">
+      <span class="fl">Eje Estratégico</span>
+      <select class="fs" id="fEje">
+        <option value="all">Todos los ejes</option>
+        <option value="1">Eje 1 · Prevención Comunitaria</option>
+        <option value="2">Eje 2 · Atención a Víctimas</option>
+        <option value="3">Eje 3 · Inteligencia Territorial</option>
+        <option value="4">Eje 4 · Coordinación Interinst.</option>
+        <option value="5">Eje 5 · Tecnología y Denuncia</option>
+        <option value="6">Eje 6 · Formación Antiextorsión</option>
+        <option value="7">Eje 7 · Comunicación Estratégica</option>
+      </select>
+    </div>
+    <div class="fg">
+      <span class="fl">Localidad</span>
+      <select class="fs" id="fLoc">
+        <option value="all">Todas</option>
+        <option value="Metropolitana">Metropolitana</option>
+        <option value="Suroccidente">Suroccidente</option>
+        <option value="Norte Centro Histórico">Norte Centro Histórico</option>
+        <option value="Riomar">Riomar</option>
+        <option value="Suroriente">Suroriente</option>
+      </select>
+    </div>
+    <div class="fg">
+      <span class="fl">Tipo de Actividad</span>
+      <select class="fs" id="fTipo">
+        <option value="all">Todos los tipos</option>
+        <option value="Conferencia">Conferencia/Charla</option>
+        <option value="Jornada">Jornada de prevención</option>
+        <option value="Visita">Visita puerta a puerta</option>
+        <option value="Campaña">Campaña pedagógica</option>
+        <option value="Mesa">Mesa de trabajo</option>
+      </select>
+    </div>
+    <button class="ba ba-p" onclick="aplicar()">🔍 Aplicar</button>
+    <button class="ba ba-s" onclick="resetear()">✕ Limpiar</button>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kgrid">
+    <div class="kc" style="--kcol:var(--gold)"><div class="kico">📋</div><div class="klbl">Total registros</div><div class="knum" id="kTot">—</div><div class="ksub">actividades registradas</div></div>
+    <div class="kc" style="--kcol:var(--cobalt)"><div class="kico">👥</div><div class="klbl">Participantes</div><div class="knum" id="kPart">—</div><div class="ksub">personas alcanzadas</div></div>
+    <div class="kc" style="--kcol:var(--teal)"><div class="kico">🏘️</div><div class="klbl">Barrios</div><div class="knum" id="kBa">—</div><div class="ksub">sectores cubiertos</div></div>
+    <div class="kc" style="--kcol:var(--accent)"><div class="kico">📍</div><div class="klbl">Geolocalizados</div><div class="knum" id="kGeo">—</div><div class="ksub">puntos en el mapa</div></div>
+    <div class="kc" style="--kcol:var(--orange)"><div class="kico">📅</div><div class="klbl">Período</div><div class="knum" id="kFecha" style="font-size:1em;line-height:1.3;">—</div><div class="ksub">último registro</div></div>
+  </div>
+
+  <!-- EJES SUMMARY -->
+  <div style="font-family:var(--font-d);font-size:1.1em;font-weight:800;color:var(--navy);margin-bottom:11px;font-style:italic;">
+    Progreso por <em style="font-style:normal;color:var(--cobalt);">Eje Estratégico</em>
+    <span style="font-family:var(--font-b);font-style:normal;font-size:.62em;font-weight:400;color:var(--ink3);margin-left:7px;">Clic para filtrar</span>
+  </div>
+  <div class="egrid" id="egrid"></div>
+
+  <!-- MAP + SIDE -->
+  <div class="mgrid">
+    <div class="card">
+      <div class="chdr">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="cico ci-s">🗺️</div>
+          <div><div class="cey">Georreferenciación · Actividades territoriales</div>
+          <div class="cttl">Distribución espacial · Barranquilla 2026</div></div>
+        </div>
+        <div id="mapLeg" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:.68em;"></div>
+      </div>
+      <div style="position:relative;">
+        <div id="map"></div>
+        <div class="mdebug">
+          <div style="font-size:.72em;font-weight:700;color:var(--gold);margin-bottom:2px;">📍 Geo-diagnóstico</div>
+          <div class="dr"><span class="dl">Registros</span><span class="dv" id="dgT">—</span></div>
+          <div class="dr"><span class="dl">Con coords</span><span class="dv" id="dgY" style="color:#4ade8a;">—</span></div>
+          <div class="dr"><span class="dl">Sin coords</span><span class="dv" id="dgN" style="color:#ffb066;">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- DONUT -->
+      <div class="card">
+        <div class="chdr">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="cico ci-g">📊</div>
+            <div><div class="cey">Distribución</div><div class="cttl">Registros por eje</div></div>
+          </div>
+        </div>
+        <div class="cbody">
+          <div style="position:relative;width:150px;height:150px;margin:0 auto 10px;">
+            <canvas id="donut"></canvas>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div id="dnum" style="font-family:var(--font-d);font-size:1.5em;font-weight:800;color:var(--ink);">—</div>
+              <div style="font-size:.6em;color:var(--ink3);">total</div>
+            </div>
+          </div>
+          <div id="dleg" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+      </div>
+      <!-- LOCALIDADES -->
+      <div class="card">
+        <div class="chdr">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="cico ci-t">📍</div>
+            <div><div class="cey">Alcance territorial</div><div class="cttl">Por localidad</div></div>
+          </div>
+        </div>
+        <div class="cbody" id="locBars">
+          <div class="es"><div class="ei">📡</div><p style="font-size:.8em;">Cargando...</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="mdgrid">
+    <div class="card">
+      <div class="chdr">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="cico ci-g">📈</div>
+          <div><div class="cey">Tendencia</div><div class="cttl">Registros por período</div></div>
+        </div>
+      </div>
+      <div class="cbody"><div style="height:230px;"><canvas id="trendChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="chdr">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="cico ci-s">⚡</div>
+          <div><div class="cey">Tipo de actividad</div><div class="cttl">Distribución por metodología</div></div>
+        </div>
+      </div>
+      <div class="cbody"><div style="height:230px;"><canvas id="tipoChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="chdr">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="cico ci-s">📋</div>
+        <div><div class="cey">Registro detallado</div><div class="cttl" id="tblTitle">Todas las actividades</div></div>
+      </div>
+      <span id="tblCount" style="font-size:.7em;font-weight:700;background:var(--stl-bg);color:var(--cobalt);border:1px solid var(--stl-brd);padding:3px 10px;border-radius:20px;">0 registros</span>
+    </div>
+    <div class="cbody" style="padding:0;">
+      <div class="twrap">
+        <table class="dtbl">
+          <thead>
+            <tr>
+              <th>Eje</th><th>Fecha</th><th>Actividad</th><th>Barrio/Sector</th>
+              <th>Localidad</th><th>Tipo</th><th>Participantes</th><th>Responsable</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody">
+            <tr><td colspan="8" style="text-align:center;padding:20px;color:var(--ink3);">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div><b>GESEG · OSCC Barranquilla 2026</b> · Tablero Estratégico · Barranquilla Libre de Extorsión · 7 Ejes</div>
+  <div>VIRTUS GLOBAL · Consultoría Fase 2 · Analytics 360 · Actualización automática cada 5 min</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   CONFIGURACIÓN
+   ══════════════════════════════════════════════════════ */
+const SHEET_ID = '1a3uxStKcl-NAskMjgu6gOEtTr4AdyJ43wWq_LfUpLS8';
+
+const EJES = [
+  {n:1, name:'Prevención Comunitaria y Educación',        short:'Prevención',    color:'#0057A8'},
+  {n:2, name:'Atención Integral a Víctimas',              short:'Atención',      color:'#0E9F6E'},
+  {n:3, name:'Inteligencia Territorial y Análisis Criminal', short:'Inteligencia', color:'#C8A84B'},
+  {n:4, name:'Coordinación Interinstitucional y Judicialización', short:'Coordinación', color:'#D6534A'},
+  {n:5, name:'Tecnología y Denuncia Digital',             short:'Tecnología',    color:'#8B5CF6'},
+  {n:6, name:'Formación y Profesionalización Antiextorsión', short:'Formación',  color:'#E07A28'},
+  {n:7, name:'Comunicación Estratégica',                  short:'Comunicación',  color:'#0891B2'},
+];
+
+const REFRESH_MS = 5 * 60 * 1000;
+let allData   = [];   // todos los registros enriquecidos
+let filtered  = [];   // después de aplicar filtros
+let charts    = {};
+let lMap, mLayer;
+let activeEje = 'all';
+
+/* ══════════════════════════════════════════════════════
+   UTILIDADES
+   ══════════════════════════════════════════════════════ */
+const $= id => document.getElementById(id);
+
+function setStatus(type, txt){
+  const el = $('stBadge');
+  el.className = 'st-badge ' + ({load:'st-load',ok:'st-ok',err:'st-err'}[type]||'st-load');
+  $('stTxt').textContent = txt;
+}
+
+/* ══════════════════════════════════════════════════════
+   GVIZ FETCH & PARSER
+   — Las columnas del formulario tienen nombres con número
+     (ej: "7. Barrio/Sector") y el campo geo es único
+     con formato "lat,lng" en "9. Georeferenciación"
+   ══════════════════════════════════════════════════════ */
+/* ── JSONP fetch: evita CORS sin necesidad de servidor proxy ── */
+function fetchGvizJSONP(sheetName){
+  return new Promise((resolve, reject) => {
+    // Nombre único para el callback global
+    const cb = 'gvizCb_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq`
+              + `?tqx=out:json;responseHandler:${cb}`
+              + `&sheet=${encodeURIComponent(sheetName)}&headers=1`;
+
+    const script = document.createElement('script');
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('Timeout — la hoja puede ser privada o no existir'));
+    }, 20000);
+
+    function cleanup(){
+      clearTimeout(timer);
+      delete window[cb];
+      try{ document.head.removeChild(script); }catch(_){}
+    }
+
+    window[cb] = (data) => {
+      cleanup();
+      try{
+        const cols = (data.table.cols || []).map(c => c.label || c.id || '');
+        const rows = (data.table.rows || []).map(row => {
+          const obj = {};
+          (row.c || []).forEach((cell, i) => {
+            if(!cols[i]) return;
+            let v = '';
+            if(cell){
+              // f = formatted value (legible para fechas y números)
+              // v = raw value (Date(2025,9,1) para fechas)
+              if(cell.f !== null && cell.f !== undefined && cell.f !== ''){
+                v = cell.f;
+              } else if(cell.v !== null && cell.v !== undefined){
+                v = cell.v;
+              }
+            }
+            obj[cols[i]] = String(v);
+          });
+          return obj;
+        });
+        resolve(rows);
+      }catch(e){
+        reject(e);
+      }
+    };
+
+    script.onerror = () => { cleanup(); reject(new Error('Script error — hoja privada o nombre incorrecto')); };
+    script.src = url;
+    document.head.appendChild(script);
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   FIELD EXTRACTION — específico para la estructura numerada
+   de los formularios Google de esta iniciativa
+   ══════════════════════════════════════════════════════ */
+function findCol(row, terms){
+  /* Busca en las claves del objeto la primera que contiene
+     alguno de los términos (case-insensitive, substring) */
+  const keys = Object.keys(row);
+  for(const t of terms){
+    const tl = t.toLowerCase();
+    const k = keys.find(k=>k.toLowerCase().includes(tl));
+    if(k) return k;
+  }
+  return null;
+}
+
+function get(row, terms){
+  const k = findCol(row, terms);
+  return k ? String(row[k]||'').trim() : '';
+}
+
+/* Parsear el campo combinado "lat,lng" de Georeferenciación */
+function parseGeoField(row){
+  const k = findCol(row, ['georef','Georef','georeferenciación','georeferenciacion','Georeferenciación']);
+  if(!k) return {lat:NaN, lng:NaN};
+  const raw = String(row[k]||'').trim();
+  if(!raw) return {lat:NaN, lng:NaN};
+
+  // Intentar separar por coma: "10.999984,-74.808201" o "10.999984, -74.808201"
+  let parts = raw.split(',').map(s=>s.trim()).filter(s=>s.length>0);
+
+  if(parts.length>=2){
+    const lat = parseFloat(parts[0].replace(',','.'));
+    const lng = parseFloat(parts[1].replace(',','.'));
+    return {lat, lng};
+  }
+
+  // A veces sin coma: "40.463667-3.74922" (número negativo pegado)
+  const m = raw.match(/^(-?\d+\.\d+)\s*(-\d+\.\d+)/);
+  if(m) return {lat: parseFloat(m[1]), lng: parseFloat(m[2])};
+
+  return {lat:NaN, lng:NaN};
+}
+
+function isValidCoord(lat,lng){
+  // Barranquilla y área metropolitana: lat 10.8–11.1 / lng -74.55 – -75.1
+  return !isNaN(lat)&&!isNaN(lng)&&lat>10.5&&lat<11.3&&lng>-75.2&&lng<-74.3;
+}
+
+/* ══════════════════════════════════════════════════════
+   CARGA DE DATOS
+   ══════════════════════════════════════════════════════ */
+async function cargar(){
+  setStatus('load','Conectando...');
+  $('lov').classList.add('v');
+  allData=[];
+
+  for(let i=0;i<EJES.length;i++){
+    const eje=EJES[i];
+    $('ltxt').textContent=`Cargando Eje ${eje.n}: ${eje.short}... (${i+1}/7)`;
+    try{
+      const rows = await fetchGvizJSONP(`Eje ${eje.n}: ${eje.name}`);
+      rows.forEach(row=>{
+        row._eje=eje.n;
+        row._ejeName=eje.name;
+        row._ejeColor=eje.color;
+        row._ejeShort=eje.short;
+        // Cache campos normalizados para performance
+        row._barrio   = get(row,['Barrio','barrio','Sector','sector']);
+        row._localidad= get(row,['Localidad','localidad']);
+        row._fecha    = get(row,['Fecha de Realización','Fecha de Registro','Fecha de','fecha','Marca temporal','Marca']);
+        row._actividad= get(row,['Nombre de la Actividad','Nombre de Actividad','actividad','Nombre de la Acción','Nombre de Actividad de Formación']);
+        row._tipo     = get(row,['Tipo de Actividad','Tipo de Acción','Tipo de Registro']);
+        row._resp     = get(row,['Nombre del Responsable','Responsable','Nombre del Coordinador','instructor','Instructore']);
+        const pv=get(row,['Número Total de Participantes','Número de Participantes','Participantes','Asistentes','Alcance Total']);
+        row._partic=parseInt(String(pv).replace(/[^0-9]/g,''))||0;
+        const geo=parseGeoField(row);
+        row._lat=geo.lat;
+        row._lng=geo.lng;
+        row._hasGeo=isValidCoord(geo.lat,geo.lng);
+      });
+      allData=allData.concat(rows);
+      console.log(`Eje ${eje.n}: ${rows.length} registros`);
+    }catch(e){
+      console.warn(`Error Eje ${eje.n}:`,e);
+    }
+  }
+
+  $('lov').classList.remove('v');
+
+  if(allData.length>0){
+    setStatus('ok',`● En línea · ${allData.length} registros`);
+    $('lastUp').textContent='Actualizado: '+new Date().toLocaleTimeString('es-CO');
+  } else {
+    setStatus('err','⚠ Sin datos — la hoja debe ser pública (ver instrucciones abajo)');
+    // Mostrar banner de ayuda
+    const ab = document.getElementById('alertBanner');
+    if(ab){ ab.innerHTML = `<span style="font-size:1.2em;">⚠️</span>
+      <div><strong>La hoja de Google Sheets no está accesible públicamente.</strong><br>
+      Para solucionarlo: en Google Sheets → <b>Archivo → Compartir → Gestionar acceso</b>
+      → cambia a <b>"Cualquier persona con el enlace puede ver"</b>. Luego recarga esta página.</div>`;
+      ab.className='alert-strip warn'; ab.style.display='flex'; }
+  }
+
+  aplicar();
+  setTimeout(cargar, REFRESH_MS);
+}
+
+/* ══════════════════════════════════════════════════════
+   FILTROS
+   ══════════════════════════════════════════════════════ */
+function aplicar(){
+  const fE=$('fEje').value;
+  const fL=$('fLoc').value;
+  const fT=$('fTipo').value;
+  activeEje=fE;
+
+  filtered=allData.filter(r=>{
+    const eOk = fE==='all'||String(r._eje)===fE;
+    const lOk = fL==='all'||(r._localidad.toLowerCase().includes(fL.toLowerCase()));
+    const tOk = fT==='all'||(r._tipo.toLowerCase().includes(fT.toLowerCase()));
+    return eOk&&lOk&&tOk;
+  });
+  render();
+}
+
+function resetear(){
+  $('fEje').value='all';$('fLoc').value='all';$('fTipo').value='all';
+  activeEje='all';
+  aplicar();
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER
+   ══════════════════════════════════════════════════════ */
+function render(){
+  renderKPIs();
+  renderHeroMeta();
+  renderEjes();
+  renderDonut();
+  renderLocalidades();
+  renderTrend();
+  renderTipoChart();
+  renderMap();
+  renderTable();
+}
+
+function renderKPIs(){
+  const tot=filtered.length;
+  let part=0; const barrios=new Set(); let lastF='';
+  filtered.forEach(r=>{
+    part+=r._partic;
+    if(r._barrio) barrios.add(r._barrio.toLowerCase());
+    if(r._fecha&&r._fecha>lastF) lastF=r._fecha;
+  });
+  $('kTot').textContent=tot.toLocaleString();
+  $('kPart').textContent=part?part.toLocaleString():tot;
+  $('kBa').textContent=barrios.size||'—';
+  $('kFecha').textContent=lastF?lastF.slice(0,10):'—';
+}
+
+function renderHeroMeta(){
+  const tot=filtered.length;
+  const geo=filtered.filter(r=>r._hasGeo).length;
+  let part=0; filtered.forEach(r=>part+=r._partic);
+  $('hmTotal').textContent=tot.toLocaleString();
+  $('hmGeo').textContent=geo;
+  $('hmPart').textContent=part?part.toLocaleString():tot;
+  $('kGeo').textContent=geo;
+}
+
+function renderEjes(){
+  const grid=$('egrid');
+  const totAll=allData.length||1;
+  grid.innerHTML=EJES.map(eje=>{
+    const rows=filtered.filter(r=>r._eje===eje.n);
+    const tot=rows.length;
+    let part=0; rows.forEach(r=>part+=r._partic);
+    const pct=Math.round(tot/Math.max(allData.filter(r=>r._eje===eje.n).length,1)*100);
+    const sel=activeEje===String(eje.n)?'sel':'';
+    return `<div class="ecard ${sel}" style="--ec:${eje.color}" onclick="selEje(${eje.n})">
+      <div class="ehead"><div class="enum">${eje.n}</div><div class="ename">${eje.short}</div></div>
+      <div class="emets">
+        <div><div class="emv">${tot}</div><div class="eml">registros</div></div>
+        <div><div class="emv">${part||tot}</div><div class="eml">personas</div></div>
+      </div>
+      <div class="eprog"><div class="epfill" style="width:${pct}%;background:${eje.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function selEje(n){
+  $('fEje').value=String(n);
+  aplicar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderDonut(){
+  $('dnum').textContent=filtered.length;
+  const vals=EJES.map(e=>filtered.filter(r=>r._eje===e.n).length);
+  const colors=EJES.map(e=>e.color);
+  if(charts.donut) charts.donut.destroy();
+  charts.donut=new Chart($('donut').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:EJES.map(e=>`Eje ${e.n}`),datasets:[{data:vals,backgroundColor:colors,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed}`}}}}
+  });
+  $('dleg').innerHTML=EJES.map((e,i)=>`
+    <div style="display:flex;align-items:center;gap:6px;font-size:.72em;margin-bottom:3px;">
+      <div style="width:8px;height:8px;border-radius:50%;background:${e.color};flex-shrink:0;"></div>
+      <span style="color:var(--ink2);flex:1;">Eje ${e.n} · ${e.short}</span>
+      <span style="font-weight:700;color:var(--ink);">${vals[i]}</span>
+    </div>`).join('');
+}
+
+function renderLocalidades(){
+  const counts={};
+  filtered.forEach(r=>{
+    const l=(r._localidad||'Sin especificar').trim()||'Sin especificar';
+    counts[l]=(counts[l]||0)+1;
+  });
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=sorted[0]?.[1]||1;
+  const cols=['#0057A8','#0E9F6E','#C8A84B','#D6534A','#8B5CF6','#E07A28'];
+  $('locBars').innerHTML=sorted.length?sorted.map(([l,v],i)=>`
+    <div class="prow">
+      <div class="plbl">${l}</div>
+      <div class="ptr"><div class="ptf" style="width:${Math.round(v/max*100)}%;background:${cols[i%cols.length]}"></div></div>
+      <div class="pval">${v}</div>
+    </div>`).join(''):`<div class="es"><div class="ei">📍</div><p style="font-size:.8em;">Sin datos de localidad</p></div>`;
+}
+
+function renderTrend(){
+  const bm={};
+  filtered.forEach(r=>{
+    /* Fecha viene como "1/10/2025" o "01/10/2025" → extraer mes/año */
+    const f=String(r._fecha||'');
+    let m='';
+    if(f.includes('/')){
+      const p=f.split('/');
+      if(p.length===3) m=`${p[2].slice(0,4)}-${p[1].padStart(2,'0')}`;
+    } else if(f.length>=7){
+      m=f.slice(0,7);
+    }
+    if(!m||m.length<7) return;
+    bm[m]=(bm[m]||0)+1;
+  });
+  const months=Object.keys(bm).sort();
+  const MN=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const lbls=months.map(m=>{const p=m.split('-');return `${MN[+p[1]]} ${p[0]?.slice(2)||''}`;});
+  if(charts.trend) charts.trend.destroy();
+  charts.trend=new Chart($('trendChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:lbls,datasets:[{label:'Actividades',data:months.map(m=>bm[m]),backgroundColor:'rgba(0,87,168,.75)',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'rgba(28,43,58,.5)',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},
+              y:{ticks:{color:'rgba(28,43,58,.5)',font:{size:10},stepSize:1},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function renderTipoChart(){
+  const counts={};
+  filtered.forEach(r=>{
+    let t=(r._tipo||'No especificado').trim().split('/')[0].slice(0,28)||'Otro';
+    counts[t]=(counts[t]||0)+1;
+  });
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const colors=['#0057A8','#0E9F6E','#C8A84B','#D6534A','#8B5CF6','#E07A28'];
+  if(charts.tipo) charts.tipo.destroy();
+  charts.tipo=new Chart($('tipoChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:sorted.map(([k])=>k),datasets:[{data:sorted.map(([,v])=>v),backgroundColor:colors,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}}}
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   MAPA
+   ══════════════════════════════════════════════════════ */
+function initMap(){
+  lMap=L.map('map',{center:[10.970,-74.797],zoom:11});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'
+  }).addTo(lMap);
+  mLayer=L.layerGroup().addTo(lMap);
+}
+
+function renderMap(){
+  if(!lMap) return;
+  mLayer.clearLayers();
+  let gOk=0,gNo=0;
+  const pts=[];
+
+  filtered.forEach(r=>{
+    if(!r._hasGeo){gNo++;return;}
+    gOk++;
+    const eje=EJES.find(e=>e.n===r._eje)||EJES[0];
+    L.circleMarker([r._lat,r._lng],{
+      radius:8,fillColor:eje.color,color:'rgba(255,255,255,.7)',
+      weight:1.5,opacity:1,fillOpacity:.85
+    }).bindPopup(`
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:11px;min-width:210px;
+                  background:#001833;color:#fff;border-radius:9px;padding:12px 14px;">
+        <div style="font-weight:800;color:${eje.color};font-size:12px;margin-bottom:3px;">
+          Eje ${eje.n} · ${eje.short}</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.4);margin-bottom:7px;">
+          📅 ${r._fecha} · 📍 ${r._barrio||'Sin barrio'} · ${r._localidad}</div>
+        ${r._actividad?`<div style="margin-bottom:4px;">${r._actividad.slice(0,60)}</div>`:''}
+        ${r._tipo?`<div style="font-size:10px;color:rgba(255,255,255,.5);">🏷 ${r._tipo}</div>`:''}
+        ${r._partic?`<div style="font-size:10px;color:rgba(255,255,255,.6);">👥 ${r._partic} participantes</div>`:''}
+        ${r._resp?`<div style="font-size:10px;color:rgba(255,255,255,.45);">👤 ${r._resp}</div>`:''}
+        <div style="font-size:9px;color:rgba(255,255,255,.18);margin-top:7px;">
+          📍 ${r._lat.toFixed(5)}, ${r._lng.toFixed(5)}</div>
+      </div>`,{maxWidth:250}
+    ).addTo(mLayer);
+    pts.push([r._lat,r._lng]);
+  });
+
+  $('dgT').textContent=filtered.length;
+  $('dgY').textContent=gOk;
+  $('dgN').textContent=gNo;
+  $('kGeo').textContent=gOk;
+  $('hmGeo').textContent=gOk;
+
+  $('mapLeg').innerHTML=EJES.filter((_,i)=>i<5).map(e=>
+    `<span style="color:${e.color};font-weight:700;">⬤</span><span style="font-size:.7em;color:var(--ink3);">${e.short}</span>`).join(' · ')
+    +`<span style="font-size:.69em;color:var(--ink3);margin-left:6px;">${gOk} puntos</span>`;
+
+  if(pts.length){
+    lMap.fitBounds(pts.map(p=>L.latLng(p[0],p[1])),{padding:[28,28],maxZoom:14});
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   TABLA
+   ══════════════════════════════════════════════════════ */
+function renderTable(){
+  const slice=filtered.slice(0,100);
+  $('tblCount').textContent=`${filtered.length} registros`;
+  const lbl=activeEje==='all'?'Todas las actividades':
+    `Eje ${activeEje}: ${EJES.find(e=>String(e.n)===activeEje)?.short||''}`;
+  $('tblTitle').textContent=lbl;
+
+  if(!slice.length){
+    $('tblBody').innerHTML='<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--ink3);">Sin resultados para los filtros seleccionados.</td></tr>';
+    return;
+  }
+
+  $('tblBody').innerHTML=slice.map(r=>{
+    const eje=EJES.find(e=>e.n===r._eje)||EJES[0];
+    return `<tr>
+      <td><span style="font-size:.7em;font-weight:700;padding:2px 8px;border-radius:20px;
+          background:${eje.color}22;color:${eje.color};border:1px solid ${eje.color}44;">E${r._eje}</span></td>
+      <td>${r._fecha||'—'}</td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r._actividad||'—'}</td>
+      <td>${r._barrio||'—'}</td>
+      <td>${r._localidad||'—'}</td>
+      <td style="max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r._tipo||'—'}</td>
+      <td style="text-align:right;">${r._partic||'—'}</td>
+      <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r._resp||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+   ══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  initMap();
+  cargar();
+});
+</script>
+</body>
+</html>
